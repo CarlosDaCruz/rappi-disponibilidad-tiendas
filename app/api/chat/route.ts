@@ -49,9 +49,29 @@ async function withRetry<T>(fn: () => Promise<T>): Promise<T> {
   }
 }
 
+// Freno anti-abuso: máx. 8 preguntas por minuto por IP. En memoria (por instancia de Vercel): frena el abuso simple.
+// shortcut: no es global entre instancias, para un límite exacto usar Upstash/Vercel KV.
+const hits = new Map<string, number[]>();
+function limited(ip: string) {
+  const now = Date.now();
+  if (hits.size > 1000) hits.clear();
+  const recent = (hits.get(ip) ?? []).filter((t) => now - t < 60000);
+  recent.push(now);
+  hits.set(ip, recent);
+  return recent.length > 8;
+}
+
 export async function POST(req: Request) {
+  if (limited(req.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "local"))
+    return Response.json({ reply: "Demasiadas preguntas seguidas. Espera un minuto e intenta de nuevo." }, { status: 429 });
   if (!process.env.GEMINI_API_KEY) return Response.json({ reply: "Falta GEMINI_API_KEY en el servidor." }, { status: 500 });
-  const { messages } = (await req.json()) as { messages: { role: "user" | "model"; text: string }[] };
+  const body = await req.json().catch(() => null);
+  if (!Array.isArray(body?.messages)) return Response.json({ reply: "Solicitud inválida." }, { status: 400 });
+  // Solo roles válidos y texto acotado, para que nadie use el endpoint como entrada libre de tokens.
+  const messages = (body.messages as { role: string; text: unknown }[])
+    .filter((m) => (m.role === "user" || m.role === "model") && typeof m.text === "string")
+    .map((m) => ({ role: m.role as "user" | "model", text: (m.text as string).slice(0, 500) }));
+  if (!messages.length) return Response.json({ reply: "Solicitud inválida." }, { status: 400 });
   const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY, httpOptions: { timeout: 25000 } });
   const contents: Content[] = messages.slice(-12).map((m) => ({ role: m.role, parts: [{ text: m.text }] }));
 
