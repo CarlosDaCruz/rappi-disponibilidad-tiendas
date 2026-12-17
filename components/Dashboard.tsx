@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { INCIDENT } from "@/lib/rules";
 import { Area, ComposedChart, Line, Bar, BarChart, Cell, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 type D = {
@@ -160,7 +161,7 @@ export default function Dashboard() {
           </table>
         </Card>
 
-        <Card title="Incidentes detectados" sub="15+ min con 25 % menos tiendas de lo esperado a esa hora">
+        <Card title="Incidentes detectados" sub={`${INCIDENT.minMinutes}+ min con ${Math.round(INCIDENT.drop * 100)} % o más por debajo de lo esperado`}>
           {d.incidents.length ? <ul className="text-sm divide-y divide-[var(--line)]">{d.incidents.map((x) => (
             <li key={x.day + x.start} className="py-1.5 flex justify-between gap-2"><span>{dayLabel(x.day)} {x.start} → {x.end} <span className="text-[var(--ink-2)]">({dur(x.minutes)})</span></span><b className="text-red-600 whitespace-nowrap">{x.worstPct} %</b></li>))}</ul> : <p className="text-sm text-[var(--ink-2)]">Ningún incidente en este filtro.</p>}
         </Card>

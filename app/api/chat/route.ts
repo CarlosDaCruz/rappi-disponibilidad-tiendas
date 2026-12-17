@@ -1,4 +1,5 @@
 import { GoogleGenAI, ThinkingLevel, Type, Content, FunctionDeclaration } from "@google/genai";
+import { incidentText } from "@/lib/rules";
 import { daily, days, gaps, hourly, incidents, summary, Filter } from "@/lib/data";
 
 const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
@@ -18,7 +19,7 @@ const tools = [
   decl("get_daily", "Por día: promedio, pico, hora del pico, lecturas en cero y vsExpected (% frente a lo esperado, mediana de los otros días). Úsalo para comparar días."),
   decl("get_hourly", "Promedio de tiendas visibles por hora del día (0-23)."),
   decl("get_gaps", "Huecos donde la métrica no reportó datos."),
-  decl("get_incidents", "Incidentes: tramos de 15+ min con 25%+ menos tiendas de lo esperado para esa hora (mediana de los otros días). Incluye día, inicio, fin, caída máxima en % y valores."),
+  decl("get_incidents", `Incidentes: ${incidentText} (esperado = mediana de los otros días). Incluye día, inicio, fin, caída máxima en % y valores.`),
 ];
 
 const run: Record<string, (f: Filter) => unknown> = {
@@ -40,7 +41,7 @@ Resumen ya calculado de todo el periodo (úsalo directo si alcanza; si piden un 
 Glosario del dashboard (puedes explicarlo con tus palabras):
 - Esperado: para cada tramo de 5 min, la mediana de los OTROS días en ese mismo tramo (requiere al menos 4 días con dato).
 - vs esperado: cuánto se desvía el promedio de un día respecto a lo esperado, en %.
-- Incidente: al menos 15 min seguidos con 25% o más de tiendas por debajo de lo esperado, solo en horas donde lo esperado supera 500 mil.
+- Incidente: ${incidentText}.
 - Mapa de calor: promedio por día y hora; más oscuro = más tiendas, gris = sin datos.
 - Huecos: tramos sin lecturas (casi cada noche de ~00:06 a ~06:11). Lecturas en 0: valores en cero de la métrica.
 - Hora pico típica: la hora del día con mayor promedio; el máximo de cada día está en la tabla por día.

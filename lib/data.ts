@@ -1,5 +1,6 @@
 import fs from "fs";
 import path from "path";
+import { INCIDENT } from "./rules";
 
 // Una fila = tiendas visibles medidas cada 10 s. t es hora local Colombia, sin zona ("YYYY-MM-DDTHH:MM:SS").
 export type P = { t: string; v: number };
@@ -71,7 +72,7 @@ export function gaps(f: Filter = {}) {
 }
 
 // Esperado = mediana de los OTROS días en el mismo tramo de 5 min (exige >=4 días con dato).
-// Incidente = >=15 min seguidos (huecos de hasta 10 min se fusionan) con >=25% menos de lo esperado, en horas con esperado >=500k.
+// Incidente: reglas en lib/rules.ts.
 // shortcut: la mediana mezcla semana y fin de semana; con más días, comparar por día de la semana.
 type Slots = Record<string, Record<string, number>>;
 let slotCache: Slots | null = null;
@@ -104,15 +105,15 @@ export function incidents(f: Filter = {}) {
   for (const day of Object.keys(slots()).filter((d) => !f.day || d === f.day)) {
     let cur = null as { start: string; end: string; worst: number; min: number; exp: number } | null;
     const close = () => {
-      if (cur && (Date.parse(`1970-01-01T${cur.end}:00Z`) - Date.parse(`1970-01-01T${cur.start}:00Z`)) / 60000 + 5 >= 15)
+      if (cur && (Date.parse(`1970-01-01T${cur.end}:00Z`) - Date.parse(`1970-01-01T${cur.start}:00Z`)) / 60000 + 5 >= INCIDENT.minMinutes)
         out.push({ day, start: cur.start, end: cur.end, minutes: (Date.parse(`1970-01-01T${cur.end}:00Z`) - Date.parse(`1970-01-01T${cur.start}:00Z`)) / 60000 + 5, worstPct: Math.round(cur.worst * 100), min: Math.round(cur.min), expectedThen: Math.round(cur.exp) });
       cur = null;
     };
     for (const slot of Object.keys(slots()[day]).sort()) {
       const x = expected(day, slot), v = slots()[day][slot];
-      if (!x || x < 500000 || !inHours(slot, f) || v / x - 1 > -0.25) continue;
+      if (!x || x < INCIDENT.minExpected || !inHours(slot, f) || v / x - 1 > -INCIDENT.drop) continue;
       const dev = v / x - 1, gap = cur ? (Date.parse(`1970-01-01T${slot}:00Z`) - Date.parse(`1970-01-01T${cur.end}:00Z`)) / 60000 : 0;
-      if (cur && gap <= 15) cur = { ...cur, end: slot, worst: Math.min(cur.worst, dev), min: dev < cur.worst ? v : cur.min, exp: dev < cur.worst ? x : cur.exp };
+      if (cur && gap <= INCIDENT.mergeGapMin + 5) cur = { ...cur, end: slot, worst: Math.min(cur.worst, dev), min: dev < cur.worst ? v : cur.min, exp: dev < cur.worst ? x : cur.exp };
       else { close(); cur = { start: slot, end: slot, worst: dev, min: v, exp: x }; }
     }
     close();

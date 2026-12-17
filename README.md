@@ -10,7 +10,7 @@ Dashboard web y chat sobre la métrica `synthetic_monitoring_visible_stores` (ti
 ## Decisiones
 
 - **Los datos son un medidor agregado**, no eventos online/offline por tienda: no se puede saber qué tienda cayó, solo cuántas había visibles.
-- **Esperado** = mediana de los otros días en el mismo tramo de 5 min. **Incidente** = 15+ min con 25 % o más por debajo de lo esperado.
+- **Esperado** = mediana de los otros días en el mismo tramo de 5 min. **Incidente** = ver `lib/rules.ts` (hoy: 15+ min con 25 % o más por debajo de lo esperado).
 - **Chat con funciones en vez de embeddings:** los datos son numéricos y las búsquedas semánticas fallan en promedios y máximos.
 - Los CSV originales (201 ventanas que se solapan) se unieron en `data/availability.csv`.
 
