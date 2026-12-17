@@ -1,5 +1,6 @@
 import Chat from "@/components/Chat";
 import Dashboard from "@/components/Dashboard";
+import QrOverlay from "@/components/QrOverlay";
 
 export default function Home() {
   return (
@@ -18,6 +19,7 @@ export default function Home() {
         <Dashboard />
         <Chat />
       </main>
+      <QrOverlay />
     </>
   );
 }
