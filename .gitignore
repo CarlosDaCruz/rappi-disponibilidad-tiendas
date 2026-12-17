@@ -42,3 +42,6 @@ next-env.d.ts
 
 # archivos de herramientas locales
 AGENTS.md
+
+.vercel
+.env*
