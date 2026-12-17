@@ -1,36 +1,30 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Disponibilidad de tiendas · Dashboard + chat
 
-## Getting Started
+Dashboard web y chat sobre la métrica `synthetic_monitoring_visible_stores` (tiendas visibles en la app, una lectura cada 10 s, 1–11 feb 2026, hora Colombia).
 
-First, run the development server:
+## Qué incluye
+
+- **Dashboard:** indicadores, serie de tiempo con huecos y línea de "esperado", mapa de calor día × hora, promedio por hora, resumen por día, incidentes y huecos sin datos. Filtros por día y rango de horas.
+- **Chat:** responde preguntas sobre los mismos datos. Gemini decide qué cálculo pedir y el servidor lo ejecuta (`lib/data.ts`), así las cifras salen del código y no del modelo.
+
+## Decisiones
+
+- **Los datos son un medidor agregado**, no eventos online/offline por tienda: no se puede saber qué tienda cayó, solo cuántas había visibles.
+- **Esperado** = mediana de los otros días en el mismo tramo de 5 min. **Incidente** = 15+ min con 25 % o más por debajo de lo esperado.
+- **Chat con funciones en vez de embeddings:** los datos son numéricos y las búsquedas semánticas fallan en promedios y máximos.
+- Los CSV originales (201 ventanas que se solapan) se unieron en `data/availability.csv`.
+
+## Correr en local
 
 ```bash
+npm install
+echo GEMINI_API_KEY=tu_clave > .env.local   # clave gratis en aistudio.google.com/apikey
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Variable opcional: `GEMINI_MODEL` (por defecto `gemini-3.5-flash-lite`).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Límites conocidos
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- La mediana mezcla semana y fin de semana; con más días convendría comparar por día de la semana.
+- El plan gratis de Gemini tiene límites por minuto y por día, y a veces responde "alta demanda" (el servidor reintenta).
