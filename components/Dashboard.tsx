@@ -120,7 +120,7 @@ export default function Dashboard() {
         </ResponsiveContainer>
       </Card>
 
-      <Card title="Mapa de calor: día × hora" sub="Promedio de tiendas visibles; más oscuro = más tiendas, gris = sin datos">
+      <Card title="Mapa de calor: día × hora" sub="Promedio de tiendas visibles">
         <div className="grid gap-[2px] text-[10px] text-[var(--ink-2)]" style={{ gridTemplateColumns: "2.6rem repeat(24, minmax(0, 1fr))" }}>
           <span />{Array.from({ length: 24 }, (_, h) => <span key={h} className="text-center">{h % 3 === 0 ? h : ""}</span>)}
           {d.heat.map((r) => [
@@ -131,7 +131,7 @@ export default function Dashboard() {
       </Card>
 
       <div className="grid lg:grid-cols-2 gap-5">
-        <Card title="Promedio por hora del día" sub="La hora más fuerte va resaltada">
+        <Card title="Promedio por hora del día">
           <ResponsiveContainer width="100%" height={230}>
             <BarChart data={d.hourly} margin={{ top: 8, right: 0, left: 0, bottom: 0 }}>
               <CartesianGrid vertical={false} stroke={GRID} />
@@ -145,9 +145,9 @@ export default function Dashboard() {
           </ResponsiveContainer>
         </Card>
 
-        <Card title="Resumen por día" sub="Pico de cada día comparado con el mayor">
+        <Card title="Resumen por día" sub={`Barra: pico del día frente al día más alto (${dayLabel(d.daily.reduce((a, b) => (b.peak > a.peak ? b : a)).day)})`}>
           <table className="w-full text-sm">
-            <thead><tr className="text-left text-xs text-[var(--ink-2)]"><th className="font-normal pb-2">Día</th><th className="font-normal pb-2">Pico</th><th className="font-normal pb-2 text-right max-sm:hidden">Hora</th><th className="font-normal pb-2 text-right">Prom.</th><th className="font-normal pb-2 text-right">vs esp.</th><th className="font-normal pb-2 text-right">En 0</th></tr></thead>
+            <thead><tr className="text-left text-xs text-[var(--ink-2)]"><th className="font-normal pb-2">Día</th><th className="font-normal pb-2">Pico</th><th className="font-normal pb-2 text-right max-sm:hidden">Hora</th><th className="font-normal pb-2 text-right">Prom.</th><th className="font-normal pb-2 text-right" title="Promedio del día frente a lo esperado">vs esp.</th><th className="font-normal pb-2 text-right">En 0</th></tr></thead>
             <tbody>{d.daily.map((r) => (
               <tr key={r.day} className="border-t border-[var(--line)]">
                 <td className="py-1.5">{dayLabel(r.day)}</td>

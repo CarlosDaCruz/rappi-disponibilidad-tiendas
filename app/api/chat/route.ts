@@ -37,6 +37,14 @@ Datos: la métrica synthetic_monitoring_visible_stores = número de tiendas visi
 Es un gauge (sube y baja durante el día), no un contador acumulado ni eventos online/offline por tienda.
 Los datos no reportan casi cada noche (~00:06 a ~06:11) y hay lecturas en 0 en algunos días: no sabemos si son caídas reales o fallos de exportación, dilo así.
 Resumen ya calculado de todo el periodo (úsalo directo si alcanza; si piden un día u horas concretas, usa las herramientas): ${digest()}
+Glosario del dashboard (puedes explicarlo con tus palabras):
+- Esperado: para cada tramo de 5 min, la mediana de los OTROS días en ese mismo tramo (requiere al menos 4 días con dato).
+- vs esperado: cuánto se desvía el promedio de un día respecto a lo esperado, en %.
+- Incidente: al menos 15 min seguidos con 25% o más de tiendas por debajo de lo esperado, solo en horas donde lo esperado supera 500 mil.
+- Mapa de calor: promedio por día y hora; más oscuro = más tiendas, gris = sin datos.
+- Huecos: tramos sin lecturas (casi cada noche de ~00:06 a ~06:11). Lecturas en 0: valores en cero de la métrica.
+- Hora pico típica: la hora del día con mayor promedio; el máximo de cada día está en la tabla por día.
+Alcance: solo ayudas con estos datos y con entender el dashboard. Si preguntan algo sin relación (otros temas, tareas generales), responde en una frase que solo puedes ayudar con la disponibilidad de tiendas y el dashboard, y sugiere una pregunta que sí puedas contestar.
 Responde SOLO con números del resumen o de las herramientas; nunca los inventes. Si la pregunta no se puede responder con estos datos, dilo. Responde breve y en el idioma del usuario, en texto plano sin markdown, con separador de miles con punto (6.198.472) y horas en formato 24 h.`;
 
 // 503 = Google saturado (pasa seguido con modelos gratis/nuevos): reintenta hasta 2 veces antes de rendirse.
